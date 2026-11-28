@@ -13,9 +13,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
- * Fluent builder for {@link Menu} instances with optional pagination support.
+ * Fluent builder for {@link Menu} instances with optional pagination, border filling,
+ * generic slot filling, close callbacks, and bottom inventory interaction control.
  */
 public class MenuBuilder {
 
@@ -26,6 +28,8 @@ public class MenuBuilder {
     private List<ItemStack> paginatedItems = null;
     private BiConsumer<Player, ClickType> paginatedHandler = null;
     private int[] borderSlots = new int[0];
+    private Consumer<Player> closeHandler = null;
+    private boolean allowBottomInventoryClicks = false;
 
     /**
      * Creates a new MenuBuilder.
@@ -66,6 +70,28 @@ public class MenuBuilder {
         return this;
     }
 
+    /** Fills all remaining empty/unoccupied slots with the given item. */
+    public MenuBuilder fill(ItemStack item) {
+        for (int i = 0; i < size; i++) {
+            if (!items.containsKey(i)) {
+                setItem(i, item);
+            }
+        }
+        return this;
+    }
+
+    /** Registers a callback invoked when the menu is closed. */
+    public MenuBuilder onClose(Consumer<Player> handler) {
+        this.closeHandler = handler;
+        return this;
+    }
+
+    /** Allows or disallows clicking inside the player's own bottom inventory while menu is open. */
+    public MenuBuilder allowBottomInventory(boolean allow) {
+        this.allowBottomInventoryClicks = allow;
+        return this;
+    }
+
     /** Sets paginated items with a shared click handler. */
     public MenuBuilder setPaginatedItems(List<ItemStack> allItems, BiConsumer<Player, ClickType> handler) {
         this.paginatedItems = allItems;
@@ -85,7 +111,6 @@ public class MenuBuilder {
         int totalPages = 1;
 
         if (paginatedItems != null) {
-            // Calculate available slots (not border, not already occupied, not in bottom row)
             List<Integer> availableSlots = new ArrayList<>();
             for (int i = 0; i < size - 9; i++) {
                 boolean isBorder = false;
@@ -136,7 +161,7 @@ public class MenuBuilder {
             }
         }
 
-        return new Menu(title, size, currentItems, currentHandlers, page, totalPages);
+        return new Menu(title, size, currentItems, currentHandlers, page, totalPages, closeHandler, allowBottomInventoryClicks);
     }
 
     /** Convenience: builds and opens the menu for the player at page 0. */
@@ -145,4 +170,3 @@ public class MenuBuilder {
     /** Convenience: builds and opens at the specified page. */
     public void open(Player player, int page) { build(page).open(player); }
 }
-

@@ -1,5 +1,108 @@
 [
   {
+    "version": "v1.0.5",
+    "timestamp": "2026-11-28 19:06",
+    "author": "AI Assistant",
+    "why": "Implemented comprehensive core features: PlayerDataLoadedEvent, CompletableFuture async loads, offline player data retrieval, periodic auto-save task, typed extra data accessors and deletion, subcommand aliases and dedicated tab-completion, menu close callbacks, bottom inventory click control, dynamic GUI slot updates, multi-line localization lists and Adventure titles/actionbars, ItemBuilder MiniMessage and skulls, Vault Chat integration, built-in /rzxcore administrative commands, and automated JUnit test suite.",
+    "files": [
+      {
+        "status": "modified",
+        "path": "pom.xml",
+        "details": "Added JUnit Jupiter 5.11.0 test dependency"
+      },
+      {
+        "status": "created",
+        "path": "src/main/java/com/rzx/core/event/PlayerDataLoadedEvent.java",
+        "details": "Added custom Bukkit event for player data load completion"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/data/PlayerData.java",
+        "details": "Added typed extra-data accessors, deletion tracking, and existence checks"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/data/PlayerDataService.java",
+        "details": "Added CompletableFuture loading, offline player retrieval, auto-save task, deletion batching, and event firing"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/command/SubCommand.java",
+        "details": "Added aliases array parameter"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/command/TabComplete.java",
+        "details": "Added subCommand target parameter"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/command/CommandFramework.java",
+        "details": "Added subcommand alias indexing, sub-tab completion, auto-help, and command unregistration"
+      },
+      {
+        "status": "created",
+        "path": "src/main/java/com/rzx/core/command/internal/RZXCoreCommand.java",
+        "details": "Added built-in /rzxcore administrative command"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/gui/Menu.java",
+        "details": "Added close handler, bottom inventory click toggle, and dynamic item update"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/gui/MenuBuilder.java",
+        "details": "Added onClose, allowBottomInventory, and generic fill helpers"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/gui/MenuListener.java",
+        "details": "Added bottom inventory shift-click protection and close event dispatch"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/lang/MessageManager.java",
+        "details": "Added getMessageList, sendMessage, broadcastMessage, sendActionBar, and sendTitle"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/util/ItemBuilder.java",
+        "details": "Added MiniMessage string overloads, skull owners, leather colors, and glow"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/hook/VaultHook.java",
+        "details": "Added Vault Chat provider support and OfflinePlayer economy overloads"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/java/com/rzx/core/RZXCore.java",
+        "details": "Wired RZXCoreCommand, auto-save task, and config reload"
+      },
+      {
+        "status": "modified",
+        "path": "src/main/resources/config.yml",
+        "details": "Added auto-save-interval setting"
+      },
+      {
+        "status": "created",
+        "path": "src/test/java/com/rzx/core/data/PlayerDataTest.java",
+        "details": "Added PlayerData unit tests"
+      },
+      {
+        "status": "created",
+        "path": "src/test/java/com/rzx/core/util/CooldownManagerTest.java",
+        "details": "Added CooldownManager unit tests"
+      },
+      {
+        "status": "created",
+        "path": "src/test/java/com/rzx/core/gui/MenuBuilderTest.java",
+        "details": "Added MenuBuilder unit tests"
+      }
+    ]
+  },
+  {
     "version": "v1.0.4",
     "timestamp": "2026-11-03 07:21",
     "author": "AI Assistant",

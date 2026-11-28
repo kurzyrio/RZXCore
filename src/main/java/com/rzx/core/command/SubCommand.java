@@ -21,6 +21,9 @@ public @interface SubCommand {
     /** The parent command name this subcommand belongs to. */
     String parent();
 
+    /** Alternative alias names for this subcommand. */
+    String[] aliases() default {};
+
     /** Permission node required. Empty = inherits parent's permission. */
     String permission() default "";
 
@@ -30,4 +33,3 @@ public @interface SubCommand {
     /** A short description shown in help output. */
     String description() default "";
 }
-

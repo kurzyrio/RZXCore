@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Single shared listener that routes inventory clicks to the correct {@link Menu}.
+ * Single shared listener that routes inventory clicks and closes to the correct {@link Menu}.
  * Cancels click and drag events by default to prevent item theft.
  */
 public class MenuListener implements Listener {
@@ -42,8 +42,24 @@ public class MenuListener implements Listener {
         }
 
         if (menu != null) {
+            Inventory clickedInv = event.getClickedInventory();
+
+            // If clicked in bottom (player) inventory
+            if (clickedInv != null && !clickedInv.equals(topInventory)) {
+                if (menu.isAllowBottomInventoryClicks()) {
+                    // Prevent shift-clicking items into the top menu
+                    if (event.isShiftClick()) {
+                        event.setCancelled(true);
+                    }
+                    return;
+                }
+                event.setCancelled(true);
+                return;
+            }
+
+            // Clicked in top menu or border/outside
             event.setCancelled(true);
-            if (event.getClickedInventory() != null && event.getClickedInventory().equals(topInventory)) {
+            if (clickedInv != null && clickedInv.equals(topInventory)) {
                 menu.handleClick(player, event.getRawSlot(), event.getClick());
             }
         }
@@ -71,9 +87,12 @@ public class MenuListener implements Listener {
         if (event.getPlayer() instanceof Player player) {
             Menu menu = activeMenus.get(player.getUniqueId());
             if (menu != null && (menu.getInventory() == null || menu.getInventory().equals(event.getInventory()))) {
-                unregisterMenu(player.getUniqueId());
+                try {
+                    menu.handleClose(player);
+                } finally {
+                    unregisterMenu(player.getUniqueId());
+                }
             }
         }
     }
 }
-

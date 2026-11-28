@@ -1,19 +1,26 @@
 package com.rzx.core.util;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
- * Fluent builder for {@link ItemStack}.
+ * Fluent builder for {@link ItemStack} with Adventure/MiniMessage, Skull, Leather dye, and Flag utilities.
  */
 public class ItemBuilder {
 
@@ -36,6 +43,10 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder name(String miniMessageText) {
+        return name(MiniMessage.miniMessage().deserialize(miniMessageText));
+    }
+
     public ItemBuilder lore(Component... lines) {
         itemStack.editMeta(meta -> meta.lore(Arrays.asList(lines)));
         return this;
@@ -46,17 +57,49 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder lore(String... miniMessageLines) {
+        List<Component> list = new ArrayList<>(miniMessageLines.length);
+        for (String line : miniMessageLines) {
+            list.add(MiniMessage.miniMessage().deserialize(line));
+        }
+        return lore(list);
+    }
+
     public ItemBuilder addLore(Component line) {
         itemStack.editMeta(meta -> {
-            List<Component> currentLore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
+            List<Component> currentLore = meta.hasLore() && meta.lore() != null
+                    ? new ArrayList<>(meta.lore())
+                    : new ArrayList<>();
             currentLore.add(line);
             meta.lore(currentLore);
         });
         return this;
     }
 
+    public ItemBuilder addLore(String miniMessageLine) {
+        return addLore(MiniMessage.miniMessage().deserialize(miniMessageLine));
+    }
+
+    public ItemBuilder clearLore() {
+        itemStack.editMeta(meta -> meta.lore(Collections.emptyList()));
+        return this;
+    }
+
     public ItemBuilder enchant(Enchantment enchantment, int level) {
         itemStack.editMeta(meta -> meta.addEnchant(enchantment, level, true));
+        return this;
+    }
+
+    public ItemBuilder glow(boolean glow) {
+        itemStack.editMeta(meta -> {
+            if (glow) {
+                meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            } else {
+                meta.removeEnchant(Enchantment.UNBREAKING);
+                meta.removeItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
+        });
         return this;
     }
 
@@ -85,9 +128,26 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder color(Color color) {
+        itemStack.editMeta(meta -> {
+            if (meta instanceof LeatherArmorMeta leatherMeta) {
+                leatherMeta.setColor(color);
+            }
+        });
+        return this;
+    }
+
+    public ItemBuilder skullOwner(OfflinePlayer player) {
+        itemStack.editMeta(meta -> {
+            if (meta instanceof SkullMeta skullMeta) {
+                skullMeta.setOwningPlayer(player);
+            }
+        });
+        return this;
+    }
+
     /** Builds and returns a clone of the constructed ItemStack. */
     public ItemStack build() {
         return itemStack.clone();
     }
 }
-

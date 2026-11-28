@@ -10,9 +10,11 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
- * Immutable menu snapshot: title, size, items, click handlers, pagination state.
+ * Immutable menu snapshot: title, size, items, click handlers, pagination state,
+ * close handler, and bottom inventory interaction policy.
  */
 public class Menu implements InventoryHolder {
 
@@ -22,16 +24,21 @@ public class Menu implements InventoryHolder {
     private final Map<Integer, BiConsumer<Player, ClickType>> clickHandlers;
     private final int currentPage;
     private final int totalPages;
+    private final Consumer<Player> closeHandler;
+    private final boolean allowBottomInventoryClicks;
     private Inventory inventory;
 
     Menu(String title, int size, Map<Integer, ItemStack> items,
-         Map<Integer, BiConsumer<Player, ClickType>> clickHandlers, int currentPage, int totalPages) {
+         Map<Integer, BiConsumer<Player, ClickType>> clickHandlers, int currentPage, int totalPages,
+         Consumer<Player> closeHandler, boolean allowBottomInventoryClicks) {
         this.title = title;
         this.size = size;
         this.items = items;
         this.clickHandlers = clickHandlers;
         this.currentPage = currentPage;
         this.totalPages = totalPages;
+        this.closeHandler = closeHandler;
+        this.allowBottomInventoryClicks = allowBottomInventoryClicks;
     }
 
     /** Opens this menu for the given player. */
@@ -59,9 +66,28 @@ public class Menu implements InventoryHolder {
         }
     }
 
+    /**
+     * Updates an item dynamically in the active inventory without resetting the cursor.
+     */
+    public void updateItem(int slot, ItemStack item) {
+        if (slot >= 0 && slot < size) {
+            items.put(slot, item);
+            if (inventory != null) {
+                inventory.setItem(slot, item);
+            }
+        }
+    }
+
+    /** Dispatches the close event to the registered close callback. */
+    public void handleClose(Player player) {
+        if (closeHandler != null) {
+            closeHandler.accept(player);
+        }
+    }
+
     public String getTitle() { return title; }
     public int getSize() { return size; }
     public int getCurrentPage() { return currentPage; }
     public int getTotalPages() { return totalPages; }
+    public boolean isAllowBottomInventoryClicks() { return allowBottomInventoryClicks; }
 }
-

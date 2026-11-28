@@ -5,6 +5,9 @@ config-version: 1
 # Default locale for messages. Must match a file in lang/ (without .yml).
 locale: en_US
 
+# Periodic auto-save interval in minutes for modified player records (0 to disable)
+auto-save-interval: 5
+
 # Storage configuration for the shared player data service.
 storage:
   # Database backend: 'sqlite' or 'mysql'
